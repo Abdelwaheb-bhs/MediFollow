@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../helper/helperFunctions.dart';
-import 'dart:math' as math;
 
 // ignore: must_be_immutable
 class UpperContainer extends StatelessWidget {

@@ -1,0 +1,9 @@
+
+   WARN  Unable to respect the `PHP_CLI_SERVER_WORKERS` environment variable without the `--no-reload` flag. Only creating a single server.  
+
+   INFO  Server running on [http://127.0.0.1:8000].  
+
+  Press Ctrl+C to stop the server
+
+  2026-12-03 16:04:15 /api/test ................................................................................ ~ 4s
+  2026-12-03 16:08:14 /api/test .......................................................................... ~ 511.55ms

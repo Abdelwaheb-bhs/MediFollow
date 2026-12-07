@@ -1,43 +1,28 @@
 <?php
 
-
 namespace Database\Seeders;
 
+use App\Models\Malade;
+use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
-use Faker\Factory as Faker;
 
 class DatabaseSeeder extends Seeder
 {
     /**
      * Seed the application's database.
      */
-    public function run()
+    public function run(): void
     {
-        $faker = Faker::create();
+        User::factory()->doctor()->create([
+            'name' => 'Dr. Demo',
+            'email' => 'doctor@ecabinet.test',
+        ]);
 
-        $genders = ['Male', 'Female'];
-        $bloodGroups = ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'];
-        $civilizations = ['Citizen', 'Resident', 'Visitor'];
+        User::factory()->secretary()->create([
+            'name' => 'Secretary Demo',
+            'email' => 'secretary@ecabinet.test',
+        ]);
 
-        $data = [];
-
-        for ($i = 0; $i < 15; $i++) {
-            $data[] = [
-                'firstName' => $faker->firstName,
-                'lastName' => $faker->lastName,
-                'sex' => $faker->randomElement($genders),
-                'groupS' => $faker->randomElement($bloodGroups),
-                'address' => $faker->address,
-                'civilization' => $faker->randomElement($civilizations),
-                'email' => $faker->unique()->safeEmail,
-                'phone' => $faker->phoneNumber,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ];
-        }
-
-        DB::table('malades')->insert($data);
+        Malade::factory()->count(6)->create();
     }
 }

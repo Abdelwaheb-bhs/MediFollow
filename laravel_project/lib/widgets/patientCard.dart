@@ -1,95 +1,124 @@
 import 'package:flutter/material.dart';
-import '../helper/helperFunctions.dart';
+import 'package:laravel_project/utils/app_theme.dart';
+import 'package:laravel_project/widgets/app_ui.dart';
+
 class PatientCard extends StatelessWidget {
   final String name;
   final String phone;
   final String gender;
- 
+  final String bloodGroup;
+  final VoidCallback? onTap;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
   const PatientCard({
-    Key? key,
+    super.key,
     required this.name,
     required this.phone,
     required this.gender,
-    
-  }) : super(key: key);
+    this.bloodGroup = '',
+    this.onTap,
+    this.onEdit,
+    this.onDelete,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      color: Colors.white,
-      elevation: 4,
-      margin: EdgeInsets.all(8),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-      child: Padding(
-        padding: const EdgeInsets.all(10.0),
-        child: Padding(
-          padding: const EdgeInsets.only(left: 10, right: 15),
-          child: Row(
-            children: [
-              Container(
-                width: 100,
-                child: CircleAvatar(
-                      radius: 30,
-                      backgroundColor: Colors.teal,
-                      child: Text(
-                       "${name[0]}", // First letter of patient's name
-                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold,fontSize: 30),
-                      ),
-                    ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  
-                  Container(
-                    child: Padding(
-                      padding: EdgeInsets.only(left: 8.0),
-                      child: Column(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.start,
-                        children: [
-                          
-                          HelperFunctions()
-                              .boxHeight15(giveHeight: 5),
-                          Text("${name}"?? "Description not available",
-                              style: TextStyle(
-                                fontWeight: FontWeight.w900,
-                                fontSize: 18,
-                              )),
-                              Text(
-                              "$gender",
-                              style: TextStyle(
-                                color: HelperFunctions().myGreen,
-                                fontWeight: FontWeight.w600,
-                              )),
-                          HelperFunctions()
-                              .boxHeight15(giveHeight: 3),
-                          Row(
-                            mainAxisAlignment:
-                                MainAxisAlignment.spaceBetween,
-                            children: [
-                               Icon(Icons.phone),
-                              Text("$phone",
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w900,
-                                    fontSize: 17,
-                                  )),
-                                 
-                             
-                            ],
-                          ),
-                        ],
-                      ),
+    final details = [
+      if (gender.isNotEmpty) gender,
+      if (bloodGroup.isNotEmpty) 'Blood $bloodGroup',
+    ].join(' • ');
+
+    return AppCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        children: [
+          InitialsAvatar(name: name),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                if (details.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    details,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.primaryDark,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ],
-              ),
-              
-            ],
+                if (phone.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.phone_outlined,
+                        size: 16,
+                        color: AppColors.muted,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          phone,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: AppColors.muted),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
           ),
-        ),
+          if (onEdit != null || onDelete != null)
+            PopupMenuButton<String>(
+              tooltip: 'Patient actions',
+              icon: const Icon(Icons.more_vert_rounded),
+              onSelected: (value) {
+                if (value == 'edit') onEdit?.call();
+                if (value == 'delete') onDelete?.call();
+              },
+              itemBuilder: (context) => [
+                const PopupMenuItem(
+                  value: 'edit',
+                  child: ListTile(
+                    leading: Icon(Icons.edit_outlined),
+                    title: Text('Edit patient'),
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                ),
+                const PopupMenuItem(
+                  value: 'delete',
+                  child: ListTile(
+                    leading: Icon(
+                      Icons.delete_outline,
+                      color: AppColors.danger,
+                    ),
+                    title: Text(
+                      'Delete patient',
+                      style: TextStyle(color: AppColors.danger),
+                    ),
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                ),
+              ],
+            ),
+        ],
       ),
     );
   }

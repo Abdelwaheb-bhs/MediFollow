@@ -1,89 +1,78 @@
-import 'dart:convert';
-
 import 'package:dio/dio.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:laravel_project/utils/config.dart';
 
 class DioProvider {
-  //get token
-  Future<dynamic> getToken(String email, String password) async {
-    try {
-      var response = await Dio().post('http://127.0.0.1:8000/api/login',
-          data: {'email': email, 'password': password});
+  final Dio _dio = Dio(
+    BaseOptions(
+      baseUrl: Config.apiBaseUrl,
+      connectTimeout: const Duration(seconds: 10),
+      receiveTimeout: const Duration(seconds: 30),
+      headers: {'Accept': 'application/json'},
+    ),
+  );
 
-      if (response.statusCode == 200 && response.data != '') {
-        final SharedPreferences prefs = await SharedPreferences.getInstance();
-        await prefs.setString('token', response.data);
-        return true;
-      } else {
-        return false;
+  /// Authenticates against POST /api/login and returns
+  /// `{'token': String, 'user': Map}` or throws a descriptive message.
+  Future<Map<String, dynamic>> login(String email, String password) async {
+    try {
+      final response = await _dio.post(
+        '/login',
+        data: {'email': email, 'password': password},
+      );
+
+      final data = response.data;
+      if (response.statusCode == 200 &&
+          data is Map &&
+          data['token'] != null &&
+          data['user'] != null) {
+        return {
+          'token': data['token'].toString(),
+          'user': Map<String, dynamic>.from(data['user'] as Map),
+        };
       }
-    } catch (error) {
-      return error;
+      throw Exception('Unexpected login response from the server.');
+    } on DioException catch (error) {
+      throw Exception(_messageFor(error, fallback: 'Invalid email or password.'));
     }
   }
 
-  //get user data
-  Future<dynamic> getUser(String token) async {
+  /// Fetches the authenticated user from GET /api/user.
+  Future<Map<String, dynamic>> me(String token) async {
     try {
-      var user = await Dio().get('http://127.0.0.1:8000/api/user',
-          options: Options(headers: {'Authorization': 'Bearer $token'}));
-      if (user.statusCode == 200 && user.data != '') {
-        return json.encode(user.data);
+      final response = await _dio.get(
+        '/user',
+        options: Options(headers: {'Authorization': 'Bearer $token'}),
+      );
+      if (response.statusCode == 200 && response.data is Map) {
+        return Map<String, dynamic>.from(response.data as Map);
       }
-    } catch (error) {
-      return error;
+      throw Exception('Unexpected user response from the server.');
+    } on DioException catch (error) {
+      throw Exception(_messageFor(error, fallback: 'Could not load your account.'));
     }
   }
 
-  //register new user
-  Future<dynamic> registerUser(
-      String username, String email, String password) async {
+  /// Revokes the current token via POST /api/logout. Errors are ignored on
+  /// purpose: local logout must always succeed.
+  Future<void> logout(String token) async {
     try {
-      var user = await Dio().post('http://127.0.0.1:8000/api/register',
-          data: {'name': username, 'email': email, 'password': password});
-      if (user.statusCode == 201 && user.data != '') {
-        return true;
-      } else {
-        return false;
-      }
-    } catch (error) {
-      return error;
-    }
+      await _dio.post(
+        '/logout',
+        options: Options(headers: {'Authorization': 'Bearer $token'}),
+      );
+    } catch (_) {}
   }
 
-  //store booking details
-  Future<dynamic> bookAppointment(
-      String date, String day, String time, int doctor, String token) async {
-    try {
-      var response = await Dio().post('http://127.0.0.1:8000/api/book',
-          data: {'date': date, 'day': day, 'time': time, 'doctor_id': doctor},
-          options: Options(headers: {'Authorization': 'Bearer $token'}));
-
-      if (response.statusCode == 200 && response.data != '') {
-        return response.statusCode;
-      } else {
-        return 'Error';
+  String _messageFor(DioException error, {required String fallback}) {
+    final data = error.response?.data;
+    if (data is Map) {
+      final errors = data['errors'];
+      if (errors is Map && errors.isNotEmpty) {
+        final first = errors.values.first;
+        if (first is List && first.isNotEmpty) return first.first.toString();
       }
-    } catch (error) {
-      return error;
+      if (data['message'] is String) return data['message'];
     }
-  }
-
-  //retrieve booking details
-  Future<dynamic> getAppointments(String token) async {
-    try {
-      var response = await Dio().get('http://127.0.0.1:8000/api/appointments',
-          options: Options(headers: {'Authorization': 'Bearer $token'}));
-
-      if (response.statusCode == 200 && response.data != '') {
-        return json.encode(response.data);
-      } else {
-        return 'Error';
-      }
-    } catch (error) {
-      return error;
-    }
+    return fallback;
   }
 }
-
-  

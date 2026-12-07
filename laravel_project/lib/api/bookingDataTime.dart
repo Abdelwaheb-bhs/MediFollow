@@ -2,8 +2,9 @@ import 'package:intl/intl.dart';
 
 //this basically is to convert date/day/time from calendar to string
 class DateConverted {
+  // API contract: ISO date, e.g. 2026-12-03.
   static String getDate(DateTime date) {
-    return DateFormat.yMd().format(date);
+    return DateFormat('yyyy-MM-dd').format(date);
   }
 
   static String getDay(int day) {
@@ -27,26 +28,16 @@ class DateConverted {
     }
   }
 
+  // API contract: 24h time, e.g. 09:00.
   static String getTime(int time) {
-    switch (time) {
-      case 0:
-        return '9:00 AM';
-      case 1:
-        return '10:00 AM';
-      case 2:
-        return '11:00 AM';
-      case 3:
-        return '12:00 PM';
-      case 4:
-        return '13:00 PM';
-      case 5:
-        return '14:00 PM';
-      case 6:
-        return '15:00 PM';
-      case 7:
-        return '16:00 PM';
-      default:
-        return '9:00 AM';
-    }
+    final hour = time + 9;
+    return '${hour.toString().padLeft(2, '0')}:00';
+  }
+
+  // Display label for a slot, e.g. 9:00 AM / 1:00 PM.
+  static String getTimeLabel(int time) {
+    final hour = time + 9;
+    final label = hour > 12 ? '${hour - 12}:00 PM' : '$hour:00 AM';
+    return label;
   }
 }

@@ -1,8 +1,9 @@
-// lib/models/appointment_model.dart
+import 'package:laravel_project/api/patientModel.dart';
 
 class Appointment {
   final int? id;
   final int patientId;
+  final Patient? patient;
   final DateTime date;
   final String time;
   final String status;
@@ -15,6 +16,7 @@ class Appointment {
   Appointment({
     this.id,
     required this.patientId,
+    this.patient,
     required this.date,
     required this.time,
     required this.status,
@@ -25,18 +27,31 @@ class Appointment {
     this.cancellationReason,
   });
 
+  String get patientName => patient?.fullName ?? 'Patient #$patientId';
+
+  String get displayTime => time.length >= 5 ? time.substring(0, 5) : time;
+
   factory Appointment.fromJson(Map<String, dynamic> json) {
+    final patientJson = json['patient'];
+
     return Appointment(
-      id: json['id'],
-      patientId: json['patient_id'],
-      date: DateTime.parse(json['date']),
-      time: json['time'],
-      status: json['status'],
-      reasonForVisit: json['reason_for_visit'],
-      notes: json['notes'],
-      totalFee: double.parse(json['total_fee'].toString()),
-      canceledAt: json['canceled_at'] != null ? DateTime.parse(json['canceled_at']) : null,
-      cancellationReason: json['cancellation_reason'],
+      id: json['id'] is int ? json['id'] : int.tryParse('${json['id']}'),
+      patientId: json['patient_id'] is int
+          ? json['patient_id']
+          : int.tryParse('${json['patient_id']}') ?? 0,
+      patient: patientJson is Map
+          ? Patient.fromJson(Map<String, dynamic>.from(patientJson))
+          : null,
+      date: DateTime.parse(json['date'].toString()),
+      time: json['time']?.toString() ?? '',
+      status: json['status']?.toString() ?? 'scheduled',
+      reasonForVisit: json['reason_for_visit']?.toString() ?? 'Consultation',
+      notes: json['notes']?.toString(),
+      totalFee: double.tryParse('${json['total_fee']}') ?? 0,
+      canceledAt: json['canceled_at'] != null
+          ? DateTime.parse(json['canceled_at'].toString())
+          : null,
+      cancellationReason: json['cancellation_reason']?.toString(),
     );
   }
 
@@ -44,7 +59,7 @@ class Appointment {
     return {
       'patient_id': patientId,
       'date': date.toIso8601String().split('T')[0],
-      'time': time,
+      'time': displayTime,
       'status': status,
       'reason_for_visit': reasonForVisit,
       'notes': notes,

@@ -1,6 +1,5 @@
 import '../utils/config.dart';
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 class CustomAppBar extends StatefulWidget implements PreferredSizeWidget {
   CustomAppBar({Key? key, this.appTitle, this.route, this.icon, this.actions})
@@ -10,7 +9,7 @@ class CustomAppBar extends StatefulWidget implements PreferredSizeWidget {
 
   final String? appTitle;
   final String? route;
-  final FaIcon? icon;
+  final Widget? icon;
   final List<Widget>? actions;
 
   @override

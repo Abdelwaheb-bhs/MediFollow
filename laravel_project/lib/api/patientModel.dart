@@ -1,5 +1,3 @@
-
-
 class Patient {
   int? id;
   String firstName;
@@ -23,30 +21,32 @@ class Patient {
     required this.phone,
   });
 
+  String get fullName => '$firstName $lastName'.trim();
+
   factory Patient.fromJson(Map<String, dynamic> json) {
     return Patient(
-      id: json['id'],
-      firstName: json['firstName'],
-      lastName: json['lastName'],
-      sex: json['sex'],
-      groupS: json['groupS'],
-      address: json['address'],
-      civilization: json['civilization'],
-      email: json['email'],
-      phone: json['phone'],
+      id: json['id'] is int ? json['id'] : int.tryParse('${json['id']}'),
+      firstName: json['firstName']?.toString() ?? '',
+      lastName: json['lastName']?.toString() ?? '',
+      sex: json['sex']?.toString() ?? '',
+      groupS: json['groupS']?.toString() ?? '',
+      address: json['address']?.toString() ?? '',
+      civilization: json['civilization']?.toString() ?? '',
+      email: json['email']?.toString() ?? '',
+      phone: json['phone']?.toString() ?? '',
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'firstName':firstName,
-        'lastName':lastName,
-        'sex':sex,
-        'groupS':groupS,
-        'address':address,
-        'civilization':civilization,
-        'email':email,
-        'phone':phone,
+      'firstName': firstName,
+      'lastName': lastName,
+      'sex': sex,
+      'groupS': groupS,
+      'address': address,
+      'civilization': civilization,
+      'email': email,
+      'phone': phone,
     };
   }
 }

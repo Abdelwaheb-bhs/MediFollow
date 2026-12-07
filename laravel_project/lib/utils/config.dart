@@ -1,7 +1,27 @@
 //set constant config here
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:laravel_project/utils/app_theme.dart';
 
 class Config {
+  /// Optional build-time API root, e.g.:
+  /// flutter run --dart-define=API_BASE_URL=http://192.168.1.20:8000/api
+  static const String _apiBaseUrlOverride = String.fromEnvironment(
+    'API_BASE_URL',
+  );
+
+  /// Uses the Android emulator host only on Android. Chrome, desktop and iOS
+  /// use the local machine by default, avoiding 10.0.2.2 connection timeouts.
+  static String get apiBaseUrl {
+    if (_apiBaseUrlOverride.isNotEmpty) return _apiBaseUrlOverride;
+    if (kIsWeb) return 'http://127.0.0.1:8000/api';
+
+    return switch (defaultTargetPlatform) {
+      TargetPlatform.android => 'http://10.0.2.2:8000/api',
+      _ => 'http://127.0.0.1:8000/api',
+    };
+  }
+
   static MediaQueryData? mediaQueryData;
   static double? screenWidth;
   static double? screenHeight;
@@ -40,7 +60,7 @@ class Config {
   static const focusBorder = OutlineInputBorder(
       borderRadius: BorderRadius.all(Radius.circular(8)),
       borderSide: BorderSide(
-        color: Color.fromARGB(255, 90,228,167),
+        color: AppColors.primary,
       ));
   static const errorBorder = OutlineInputBorder(
       borderRadius: BorderRadius.all(Radius.circular(8)),
@@ -48,5 +68,5 @@ class Config {
         color: Colors.red,
       ));
 
-  static const primaryColor = Color.fromARGB(255, 90,228,167);
+  static const primaryColor = AppColors.primary;
 }

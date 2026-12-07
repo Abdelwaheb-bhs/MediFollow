@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import '../providers/counterProvider.dart';
-import 'package:provider/provider.dart';
 
 class HelperFunctions {
   //primary theme colors
@@ -33,7 +31,6 @@ class HelperFunctions {
       actions: [
         ElevatedButton(
             onPressed: () {
-              context.read<Counter>().increment();
               if (showSnackBar == true) {
                 ScaffoldMessenger.of(context).showSnackBar(mySnackBar());
               }
